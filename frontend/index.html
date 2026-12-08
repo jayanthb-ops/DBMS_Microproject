@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian Bank — Digital Banking &amp; Analytics</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ========================================================================
+       SIGN-IN PORTAL (USER / BANK MANAGER / TELLER)
+       ======================================================================== -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-topbar">
+      <div class="auth-topbar-inner">
+        <div class="auth-brand">
+          <div class="brand-diamond">M</div>
+          <div>
+            <div class="auth-brand-title">Meridian Bank</div>
+            <div class="auth-brand-sub">Retail NetBanking &amp; Branch Core Operations</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-main">
+      <div class="auth-intro">
+        <h1>Institutional Banking.<br />Built for Clarity &amp; Trust.</h1>
+        <p>
+          Sign in to access your dedicated Meridian Bank workspace—whether managing personal accounts,
+          serving customers at the branch counter, or overseeing multi-branch credit &amp; AML compliance.
+        </p>
+
+        <div class="auth-feature-list">
+          <div class="auth-feature-item">
+            <strong>Customer NetBanking</strong>
+            <span>View personal balances, execute digital UPI/NEFT/IMPS transfers, and track loan EMIs.</span>
+          </div>
+          <div class="auth-feature-item">
+            <strong>Teller Counter Operations</strong>
+            <span>Onboard KYC customers, open accounts, process cash/digital transactions, and record EMIs.</span>
+          </div>
+          <div class="auth-feature-item">
+            <strong>Bank Manager Executive Portal</strong>
+            <span>Sanction loans, review AML audit alerts, inspect borrower risk, and run SQL analytics.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <h2>Sign In to Meridian Bank</h2>
+        <p class="auth-card-sub">Select your portal role and enter your credentials.</p>
+
+        <div class="role-selector-grid" role="tablist" aria-label="Login Role">
+          <button type="button" class="role-select-btn active" data-login-role="Customer">Customer</button>
+          <button type="button" class="role-select-btn" data-login-role="Bank_Manager">Bank Manager</button>
+          <button type="button" class="role-select-btn" data-login-role="Teller">Teller</button>
+        </div>
+
+        <div id="auth-error" class="banner error hidden"></div>
+
+        <form id="login-form" class="auth-form">
+          <label>
+            <span id="login-id-label">Customer Email or Phone</span>
+            <input type="text" id="login-identifier" name="identifier" placeholder="aarav.kulkarni@mail.in" required />
+          </label>
+          <label>
+            <span>Password</span>
+            <input type="password" id="login-password" name="password" placeholder="Enter your password" required />
+          </label>
+          <button type="submit" id="login-submit-btn" class="btn btn-emerald btn-block">Sign In to NetBanking</button>
+        </form>
+
+        <div class="demo-helper-box">
+          <div class="demo-helper-text">
+            <strong id="demo-role-title">Demo Customer Account</strong>
+            <span id="demo-role-creds">aarav.kulkarni@mail.in / User@123</span>
+          </div>
+          <button type="button" id="fill-demo-btn" class="btn btn-outline btn-sm">Fill Demo</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       AUTHENTICATED WORKSPACE (HSBC REFERENCE LAYOUT + ROYAL NAVY / EMERALD)
+       ======================================================================== -->
+  <div id="app-shell" class="workspace-shell hidden">
+    <!-- Left Floating White Rail -->
+    <aside class="rail-col">
+      <div class="rail-brand">
+        <div class="brand-diamond">M</div>
+        <div class="rail-brand-name">Meridian Bank</div>
+      </div>
+
+      <nav class="rail-card" aria-label="Primary navigation">
+        <button class="nav-btn active" data-tab="overview" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Overview</span>
+        </button>
+
+        <button class="nav-btn" data-tab="transactions" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+          <span>Accounts &amp; Transfers</span>
+        </button>
+
+        <button class="nav-btn" data-tab="loans" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10z"/></svg>
+          <span>Loans &amp; EMIs</span>
+        </button>
+
+        <div class="rail-group-label role-staff">Branch Services</div>
+
+        <button class="nav-btn role-staff" data-open-modal="modal-customer" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          <span>Onboard Customer</span>
+        </button>
+
+        <button class="nav-btn role-staff" data-open-modal="modal-account" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Open Account</span>
+        </button>
+
+        <button class="nav-btn role-manager" data-open-modal="modal-loan" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          <span>Sanction Loan</span>
+        </button>
+
+        <div class="rail-group-label role-manager">Intelligence</div>
+
+        <button class="nav-btn role-manager" data-tab="analytics" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+          <span>SQL Analytics</span>
+        </button>
+
+        <button class="nav-btn role-manager" data-tab="terminal" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span>SQL Console</span>
+        </button>
+      </nav>
+
+      <!-- Bottom User Identity Bar (Name ONLY — no position box beside the name) -->
+      <div class="rail-user-bar">
+        <div class="rail-user-top">
+          <div class="rail-user-identity">
+            <div class="user-avatar" id="session-user-avatar">U</div>
+            <div class="user-display-name" id="session-user-name">User</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button id="theme-toggle-btn" class="icon-rect-btn" type="button" title="Toggle dark mode" aria-label="Toggle dark mode"></button>
+            <button id="refresh-all-btn" class="icon-rect-btn" type="button" title="Refresh data" aria-label="Refresh data">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button id="signout-btn" class="signout-rect-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Right Workspace -->
+    <main class="main-col">
+      <div id="global-banner" class="banner hidden"></div>
+
+      <!-- ====================================================================
+           TAB 1: OVERVIEW (MATCHING HSBC REFERENCE STRUCTURE)
+           ==================================================================== -->
+      <section id="tab-overview" class="tab-panel active">
+        <!-- Top 4-Metric Wide White Card -->
+        <div class="summary-strip-card" id="summary-strip-card"></div>
+
+        <!-- Asymmetric 2-Column Workspace (Center Chart + Feed | Right Quick Transfer + Card) -->
+        <div class="overview-asymmetric">
+          <div class="overview-center-stack">
+            <!-- Smooth Transactions Area Chart Card -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="muted" style="font-weight:600;">Transactions</div>
+                  <div class="chart-headline">
+                    <span class="chart-headline-val" id="chart-total-volume">₹0.00</span>
+                    <span class="strip-delta delta-up" id="chart-volume-meta">↗ Digital ledger flow</span>
+                  </div>
+                </div>
+                <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+                  <div class="chart-legend">
+                    <span class="legend-item"><span class="legend-dot solid"></span>Total Volume</span>
+                    <span class="legend-item"><span class="legend-dot dashed"></span>Credits</span>
+                  </div>
+                  <button class="btn btn-emerald btn-sm" id="chart-view-ledger-btn" type="button">Ledger</button>
+                </div>
+              </div>
+              <div id="txn-svg-chart-wrap"></div>
+            </div>
+
+            <!-- Recent Activity Clean Feed Card -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <h2>Recent Activity</h2>
+                  <p>Latest settled deposits, transfers, and EMI installments</p>
+                </div>
+                <button class="btn btn-outline btn-sm" id="view-all-txns-btn" type="button">View all</button>
+              </div>
+              <div id="recent-activity-list" class="activity-list"></div>
+            </div>
+          </div>
+
+          <div class="overview-right-stack">
+            <!-- Quick Transfers Card -->
+            <div class="card">
+              <div class="card-header" style="margin-bottom:14px;">
+                <div class="card-title-wrap">
+                  <h2>Quick transfers</h2>
+                </div>
+              </div>
+              <form id="quick-transfer-form" class="quick-form">
+                <div class="quick-field">
+                  <label for="quick-from-account">From</label>
+                  <select name="account_id" id="quick-from-account" required></select>
+                </div>
+                <div class="quick-field">
+                  <label for="quick-to-party">To / Counterparty</label>
+                  <input type="text" id="quick-to-party" name="merchant_or_counterparty" placeholder="Recipient or merchant" required />
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 110px; gap:10px;">
+                  <div class="quick-field">
+                    <label for="quick-amount">Amount (₹)</label>
+                    <input type="number" id="quick-amount" name="amount" min="1" step="0.01" placeholder="5000" required />
+                  </div>
+                  <div class="quick-field">
+                    <label for="quick-channel">Rail</label>
+                    <select name="channel" id="quick-channel" required>
+                      <option value="UPI">UPI</option>
+                      <option value="NEFT">NEFT</option>
+                      <option value="IMPS">IMPS</option>
+                      <option value="Branch_Cash" class="role-staff">Cash</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Execute Transfer</button>
+              </form>
+            </div>
+
+            <!-- Featured Account Card -->
+            <div class="featured-bank-card" id="featured-bank-card">
+              <div class="featured-card-inner">
+                <div class="featured-card-top">
+                  <span id="featured-card-type">PRIMARY ACCOUNT</span>
+                  <span>MERIDIAN</span>
+                </div>
+                <div class="featured-card-number" id="featured-card-number">•••• •••• •••• 0001</div>
+                <div class="featured-card-balance" id="featured-card-balance">₹0.00</div>
+                <div class="featured-card-meta">
+                  <span id="featured-card-holder">Account Holder</span>
+                  <span id="featured-card-branch">Branch</span>
+                </div>
+                <button type="button" id="featured-card-cta" class="btn btn-white btn-sm btn-block">View All Accounts</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Staff / Manager Portfolio & Inclusion Summary Card -->
+        <div class="card role-staff" id="overview-tables-card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h2 id="overview-table-heading">Branch Financial Inclusion</h2>
+              <p id="overview-table-sub">Regional deposit mobilization, JanDhan reach, and sustainable credit</p>
+            </div>
+            <div class="rect-tabs" id="overview-subtabs">
+              <button class="rect-tab active" data-overview-view="inclusion" type="button">Branch Inclusion</button>
+              <button class="rect-tab role-manager" data-overview-view="risk" type="button">Credit Risk Watchlist</button>
+              <button class="rect-tab" data-overview-view="mix" type="button">Portfolio Mix</button>
+            </div>
+          </div>
+
+          <div id="overview-view-inclusion" class="table-wrap">
+            <table id="branch-inclusion-table">
+              <thead>
+                <tr>
+                  <th>Branch</th>
+                  <th>City</th>
+                  <th>Region</th>
+                  <th>Accounts</th>
+                  <th>JanDhan Basic</th>
+                  <th>Total Deposits</th>
+                  <th>Loans</th>
+                  <th>Loan Book</th>
+                  <th>Green / Social</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div id="overview-view-risk" class="table-wrap hidden">
+            <table id="risk-watchlist-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Sector</th>
+                  <th>Region</th>
+                  <th>Annual Income</th>
+                  <th>Credit Score</th>
+                  <th>Outstanding</th>
+                  <th>DTI %</th>
+                  <th>Delayed / Missed EMIs</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div id="overview-view-mix" class="two-col hidden">
+            <div>
+              <h3 style="margin:0 0 14px; font-size:15px; color:var(--navy);">Loan Portfolio (Green/Social vs. Conventional)</h3>
+              <div id="portfolio-chart" class="chart-box"></div>
+            </div>
+            <div>
+              <h3 style="margin:0 0 14px; font-size:15px; color:var(--navy);">Digital vs. Cash Channel Volume</h3>
+              <div id="channel-chart" class="chart-box"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 2: ACCOUNTS & TRANSFERS
+           ==================================================================== -->
+      <section id="tab-transactions" class="tab-panel">
+        <div class="section-header-bar">
+          <div>
+            <h1>Accounts &amp; Fund Transfers</h1>
+            <p>Manage deposit accounts, execute ACID-locked transactions, and inspect recent activity.</p>
+          </div>
+          <div class="action-group">
+            <button class="btn btn-primary" data-open-modal="modal-txn" type="button">↗ New Transaction</button>
+            <button class="btn btn-outline role-staff" data-open-modal="modal-account" type="button">+ Open Account</button>
+            <button class="btn btn-outline role-staff" data-open-modal="modal-customer" type="button">+ New Customer</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="filter-toolbar">
+            <div class="filter-pills" id="account-type-filters">
+              <button class="filter-rect active" data-acct-filter="ALL" type="button">All Accounts</button>
+              <button class="filter-rect" data-acct-filter="Savings" type="button">Savings</button>
+              <button class="filter-rect" data-acct-filter="Salary" type="button">Salary</button>
+              <button class="filter-rect" data-acct-filter="Current" type="button">Current</button>
+              <button class="filter-rect" data-acct-filter="JanDhan_Basic" type="button">JanDhan Basic</button>
+            </div>
+            <input type="search" id="account-search-input" class="search-input" placeholder="Search account #, holder, or branch..." />
+          </div>
+          <div id="account-cards-grid" class="account-cards-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h2 id="ledger-heading">Recent Transactions Ledger</h2>
+              <p id="ledger-sub">Live chronological record of deposits, withdrawals, UPI/NEFT transfers, and EMI debits</p>
+            </div>
+            <div class="rect-tabs" id="ledger-subtabs">
+              <button class="rect-tab active" data-ledger-view="txns" type="button">Transactions</button>
+              <button class="rect-tab role-manager" data-ledger-view="audits" type="button">
+                AML Audit Alerts <span id="aml-count-badge" class="badge badge-red">0</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="ledger-view-txns">
+            <div class="filter-toolbar">
+              <div class="filter-pills" id="txn-channel-pills">
+                <button class="filter-rect active" data-channel="ALL" type="button">All Channels</button>
+                <button class="filter-rect" data-channel="UPI" type="button">UPI</button>
+                <button class="filter-rect" data-channel="NEFT" type="button">NEFT</button>
+                <button class="filter-rect" data-channel="IMPS" type="button">IMPS</button>
+                <button class="filter-rect" data-channel="Branch_Cash" type="button">Branch Cash</button>
+                <button class="filter-rect" data-channel="ATM" type="button">ATM</button>
+                <button class="filter-rect" data-channel="Auto_Debit" type="button">Auto Debit</button>
+              </div>
+              <input type="search" id="txn-search-input" class="search-input" placeholder="Filter by customer, counterparty, or ID..." />
+            </div>
+            <div class="table-wrap">
+              <table id="transactions-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Timestamp</th>
+                    <th>Account</th>
+                    <th>Customer</th>
+                    <th>Type</th>
+                    <th>Channel</th>
+                    <th>Amount</th>
+                    <th>Counterparty</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="ledger-view-audits" class="table-wrap hidden">
+            <table id="audit-table">
+              <thead>
+                <tr>
+                  <th>Audit ID</th>
+                  <th>Logged At</th>
+                  <th>Account</th>
+                  <th>Customer</th>
+                  <th>Channel</th>
+                  <th>Amount</th>
+                  <th>Trigger Alert Reason</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 3: LOANS & EMIs
+           ==================================================================== -->
+      <section id="tab-loans" class="tab-panel">
+        <div class="section-header-bar">
+          <div>
+            <h1>Loans &amp; EMI Repayment Schedules</h1>
+            <p>Review sanctioned credit facilities, monitor repayment discipline, and record monthly installments.</p>
+          </div>
+          <div class="action-group">
+            <button class="btn btn-primary role-manager" data-open-modal="modal-loan" type="button">+ Sanction Loan</button>
+            <button class="btn btn-outline role-staff" data-open-modal="modal-repayment" type="button">+ Record EMI Payment</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h2>Loan Portfolio</h2>
+              <p>Select any loan row below to inspect its installment schedule</p>
+            </div>
+          </div>
+
+          <div class="filter-toolbar">
+            <div class="filter-pills" id="loan-status-filters">
+              <button class="filter-rect active" data-loan-status="ALL" type="button">All Loans</button>
+              <button class="filter-rect" data-loan-status="Active" type="button">Active</button>
+              <button class="filter-rect" data-loan-status="Overdue" type="button">Overdue</button>
+              <button class="filter-rect" data-loan-status="NPA" type="button">NPA</button>
+              <button class="filter-rect" data-loan-status="Closed" type="button">Closed</button>
+            </div>
+            <input type="search" id="loan-search-input" class="search-input" placeholder="Search borrower, product, or branch..." />
+          </div>
+
+          <div class="table-wrap">
+            <table id="loans-table">
+              <thead>
+                <tr>
+                  <th>Loan ID</th>
+                  <th>Borrower</th>
+                  <th>Branch</th>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Principal</th>
+                  <th>Rate %</th>
+                  <th>Outstanding</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" id="repayments-card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h2 id="repayments-heading">EMI Repayment Schedule</h2>
+              <p>Installments are tracked as a weak entity under each sanctioned loan</p>
+            </div>
+            <button id="quick-emi-btn" class="btn btn-outline btn-sm role-staff hidden" type="button">+ Record Installment</button>
+          </div>
+
+          <div id="loan-detail-strip" class="loan-summary-strip hidden"></div>
+
+          <div class="table-wrap">
+            <table id="repayments-table">
+              <thead>
+                <tr>
+                  <th>Loan ID</th>
+                  <th>Installment #</th>
+                  <th>Due Date</th>
+                  <th>Paid Date</th>
+                  <th>EMI Amount</th>
+                  <th>Principal</th>
+                  <th>Interest</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="8" class="muted">Select a loan above to view its EMI schedule.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 4: SQL ANALYTICS (BANK MANAGER ONLY)
+           ==================================================================== -->
+      <section id="tab-analytics" class="tab-panel">
+        <div class="section-header-bar">
+          <div>
+            <h1>Executive Intelligence &amp; SQL Analytics</h1>
+            <p>Ten curated relational queries covering inclusion, ESG lending, credit concentration, and compliance triggers.</p>
+          </div>
+        </div>
+
+        <div class="analytics-layout">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2>Curated Queries (10)</h2>
+              </div>
+            </div>
+            <div id="query-list" class="query-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 id="active-query-title">Select a query from the left</h2>
+              </div>
+              <div class="action-group">
+                <span id="active-query-time" class="badge badge-blue">Ready</span>
+                <button id="toggle-sql-btn" class="btn btn-outline btn-sm" type="button">Show SQL</button>
+              </div>
+            </div>
+            <p id="active-query-insight" class="insight-box"></p>
+            <pre id="active-query-sql" class="sql-code hidden"></pre>
+            <div class="table-wrap">
+              <table id="analytics-result-table">
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 5: SQL CONSOLE (BANK MANAGER ONLY)
+           ==================================================================== -->
+      <section id="tab-terminal" class="tab-panel">
+        <div class="section-header-bar">
+          <div>
+            <h1>MySQL Read-Only Inspector</h1>
+            <p>Run diagnostic SELECT, SHOW, DESCRIBE, and EXPLAIN queries directly against <code>banking_analytics</code>.</p>
+          </div>
+          <span class="badge badge-green">Read-Only Safe Mode</span>
+        </div>
+
+        <div class="card">
+          <div class="quick-sql-bar">
+            <button class="chip-btn" data-sql="SHOW TABLES;" type="button">SHOW TABLES</button>
+            <button class="chip-btn" data-sql="DESCRIBE LOAN_REPAYMENT;" type="button">DESC LOAN_REPAYMENT</button>
+            <button class="chip-btn" data-sql="SHOW TRIGGERS;" type="button">SHOW TRIGGERS</button>
+            <button class="chip-btn" data-sql="SELECT * FROM vw_branch_financial_inclusion;" type="button">Branch Inclusion View</button>
+            <button class="chip-btn" data-sql="SELECT * FROM vw_customer_credit_risk ORDER BY debt_to_income_pct DESC;" type="button">Credit Risk View</button>
+            <button class="chip-btn" data-sql="SELECT * FROM TRANSACTION_AUDIT_LOG ORDER BY audit_id DESC;" type="button">AML Audit Log</button>
+          </div>
+
+          <textarea id="terminal-sql-input" class="terminal-textarea" rows="5">SELECT TABLE_NAME, TABLE_TYPE, ENGINE, TABLE_ROWS FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'banking_analytics';</textarea>
+
+          <div class="terminal-actions">
+            <button id="run-terminal-sql" class="btn btn-primary" type="button">▶ Execute Query</button>
+            <span id="terminal-meta" class="muted">For full DDL/DML access, run <code>./scripts/mysql_terminal.sh --new-window</code></span>
+          </div>
+
+          <div id="terminal-error" class="banner error hidden"></div>
+
+          <div class="table-wrap">
+            <table id="terminal-result-table">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       MODALS
+       ======================================================================== -->
+  <div id="modal-txn" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Execute Bank Transaction</h3>
+          <p>Protected by MySQL <code>FOR UPDATE</code> row locking and AML trigger auditing.</p>
+        </div>
+        <button class="modal-close" data-close-modal type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="txn-form" class="form-grid">
+          <label class="full-span">Account
+            <select name="account_id" id="txn-account-select" required></select>
+          </label>
+          <label>Transaction Type
+            <select name="txn_type" id="txn-type-select" required>
+              <option value="Deposit">Deposit</option>
+              <option value="Withdrawal">Withdrawal</option>
+              <option value="Transfer_Out">Transfer Out</option>
+              <option value="Transfer_In">Transfer In</option>
+              <option value="Loan_EMI">Loan EMI</option>
+            </select>
+          </label>
+          <label>Channel
+            <select name="channel" id="txn-channel-select" required>
+              <option value="UPI">UPI</option>
+              <option value="NEFT">NEFT</option>
+              <option value="IMPS">IMPS</option>
+              <option value="Branch_Cash" class="role-staff">Branch Cash</option>
+              <option value="ATM" class="role-staff">ATM</option>
+              <option value="Auto_Debit" class="role-staff">Auto Debit</option>
+            </select>
+          </label>
+          <label>Amount (₹)
+            <input type="number" name="amount" min="1" step="0.01" placeholder="e.g. 25000" required />
+          </label>
+          <label>Counterparty / Merchant
+            <input type="text" name="merchant_or_counterparty" placeholder="e.g. Solar Grid Vendor" required />
+          </label>
+          <label class="full-span">Remarks / Description
+            <input type="text" name="description" placeholder="Optional payment reference" />
+          </label>
+          <label class="checkbox-row role-staff">
+            <input type="checkbox" name="is_flagged" />
+            <span>Flag manually for AML compliance review (Amounts ≥ ₹1,00,000 or Cash ≥ ₹50,000 auto-trigger)</span>
+          </label>
+          <div class="modal-footer">
+            <button class="btn btn-outline" data-close-modal type="button">Cancel</button>
+            <button type="submit" class="btn btn-emerald">Confirm &amp; Execute</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-account" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Open New Bank Account</h3>
+          <p>Assign an account number, branch, and opening deposit to an existing customer.</p>
+        </div>
+        <button class="modal-close" data-close-modal type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="account-form" class="form-grid">
+          <label>Account Number
+            <input type="text" name="account_number" placeholder="MNB10019999" required />
+          </label>
+          <label>Account Type
+            <select name="account_type" required>
+              <option value="Savings">Savings</option>
+              <option value="JanDhan_Basic">JanDhan Basic</option>
+              <option value="Salary">Salary</option>
+              <option value="Current">Current</option>
+            </select>
+          </label>
+          <label class="full-span">Customer
+            <select name="customer_id" id="acc-customer-select" required></select>
+          </label>
+          <label>Branch
+            <select name="branch_id" id="acc-branch-select" required></select>
+          </label>
+          <label>Opening Balance (₹)
+            <input type="number" name="balance" min="0" step="0.01" value="10000" required />
+          </label>
+          <div class="modal-footer">
+            <button class="btn btn-outline" data-close-modal type="button">Cancel</button>
+            <button type="submit" class="btn btn-primary">Open Account</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-customer" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Onboard New Customer (KYC)</h3>
+          <p>Creates a customer profile and enables NetBanking login (default password: <code>User@123</code>).</p>
+        </div>
+        <button class="modal-close" data-close-modal type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="customer-form" class="form-grid">
+          <label class="full-span">Full Name
+            <input type="text" name="full_name" placeholder="Kiran Deshpande" required />
+          </label>
+          <label>Email Address
+            <input type="email" name="email" placeholder="kiran@mail.in" required />
+          </label>
+          <label>Phone Number
+            <input type="text" name="phone" placeholder="9845099999" required />
+          </label>
+          <label>Date of Birth
+            <input type="date" name="dob" value="1995-05-15" required />
+          </label>
+          <label>Annual Income (₹)
+            <input type="number" name="annual_income" min="0" value="450000" required />
+          </label>
+          <label>Credit Score (300–900)
+            <input type="number" name="credit_score" min="300" max="900" value="750" required />
+          </label>
+          <label>Occupation Sector
+            <input type="text" name="occupation_sector" placeholder="AgriTech" required />
+          </label>
+          <label>City
+            <input type="text" name="city" placeholder="Bengaluru" required />
+          </label>
+          <label>Home Branch
+            <select name="home_branch_id" id="cust-branch-select" required></select>
+          </label>
+          <div class="modal-footer">
+            <button class="btn btn-outline" data-close-modal type="button">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create Customer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-loan" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Sanction &amp; Disburse Loan</h3>
+          <p>Originate a new credit facility linked to a 3NF loan product (Bank Manager approval).</p>
+        </div>
+        <button class="modal-close" data-close-modal type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="loan-form" class="form-grid">
+          <label class="full-span">Customer
+            <select name="customer_id" id="loan-customer-select" required></select>
+          </label>
+          <label>Branch
+            <select name="branch_id" id="loan-branch-select" required></select>
+          </label>
+          <label>Loan Product
+            <select name="product_id" id="loan-product-select" required></select>
+          </label>
+          <label>Principal Amount (₹)
+            <input type="number" name="principal_amount" min="1000" step="100" value="200000" required />
+          </label>
+          <label>Interest Rate (% p.a.)
+            <input type="number" name="interest_rate" min="1" max="36" step="0.05" value="7.25" required />
+          </label>
+          <label>Tenure (Months)
+            <input type="number" name="tenure_months" min="6" max="360" value="36" required />
+          </label>
+          <div class="modal-footer">
+            <button class="btn btn-outline" data-close-modal type="button">Cancel</button>
+            <button type="submit" class="btn btn-primary">Sanction Loan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-repayment" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Record EMI Installment</h3>
+          <p>MySQL <code>AFTER INSERT</code> trigger automatically reduces loan balance &amp; updates overdue status.</p>
+        </div>
+        <button class="modal-close" data-close-modal type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="repayment-form" class="form-grid">
+          <label class="full-span">Loan Account
+            <select name="loan_id" id="rep-loan-select" required></select>
+          </label>
+          <label>Installment #
+            <input type="number" name="installment_no" min="1" value="5" required />
+          </label>
+          <label>Due Date
+            <input type="date" name="due_date" value="2026-12-10" required />
+          </label>
+          <label>EMI Amount (₹)
+            <input type="number" name="emi_amount" min="1" step="0.01" value="8960" required />
+          </label>
+          <label>Principal Component (₹)
+            <input type="number" name="principal_component" min="0" step="0.01" value="6400" required />
+          </label>
+          <label>Interest Component (₹)
+            <input type="number" name="interest_component" min="0" step="0.01" value="2560" required />
+          </label>
+          <label>Payment Status
+            <select name="payment_status" required>
+              <option value="Paid">Paid</option>
+              <option value="Late">Late</option>
+              <option value="Missed">Missed (Marks Active Loan Overdue)</option>
+            </select>
+          </label>
+          <div class="modal-footer">
+            <button class="btn btn-outline" data-close-modal type="button">Cancel</button>
+            <button type="submit" class="btn btn-primary">Record Installment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

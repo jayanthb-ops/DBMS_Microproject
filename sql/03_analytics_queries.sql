@@ -1,0 +1,163 @@
+-- ============================================================================
+-- Analytical SQL Queries & Societal/Sustainability Insights
+-- Course: Database Management Systems (26CS3IPDBM)
+-- ============================================================================
+
+USE banking_analytics;
+
+-- Query 1: Branch-wise Financial Inclusion & Rural/Semi-Urban Credit Penetration (VIEW + ORDER BY)
+-- Societal Insight: Measures JanDhan basic account reach and green/social loan deployment across region types.
+SELECT
+    region_type,
+    branch_name,
+    city,
+    total_accounts,
+    jandhan_accounts,
+    ROUND((jandhan_accounts / NULLIF(total_accounts, 0)) * 100, 1) AS jandhan_share_pct,
+    total_loans,
+    total_loan_principal,
+    green_social_loan_amount
+FROM vw_branch_financial_inclusion
+ORDER BY FIELD(region_type, 'Rural', 'Semi-Urban', 'Urban'), total_loan_principal DESC;
+
+-- Query 2: Green & Sustainable Lending Portfolio vs. Conventional Loans (JOIN + GROUP BY + Aggregates)
+-- Sustainability Insight: Compares loan volume, average interest rate, and repayment health between Green/Social vs Conventional loans.
+SELECT
+    CASE WHEN lp.is_green_or_social = TRUE THEN 'Green / Social Impact' ELSE 'Conventional' END AS portfolio_type,
+    lp.category,
+    COUNT(l.loan_id) AS loan_count,
+    SUM(l.principal_amount) AS total_disbursed,
+    ROUND(AVG(l.interest_rate), 2) AS avg_interest_rate,
+    SUM(CASE WHEN l.loan_status IN ('Overdue', 'NPA') THEN 1 ELSE 0 END) AS stressed_loans
+FROM LOAN_PRODUCT lp
+LEFT JOIN LOAN l ON lp.product_id = l.product_id
+GROUP BY portfolio_type, lp.category
+ORDER BY total_disbursed DESC;
+
+-- Query 3: Early Debt-Stress & Financial Vulnerability Detection (VIEW + HAVING + ORDER BY)
+-- Societal Insight: Identifies borrowers with Debt-to-Income > 50% or delayed/missed EMIs for proactive financial counseling.
+SELECT
+    customer_id,
+    full_name,
+    occupation_sector,
+    branch_region,
+    annual_income,
+    credit_score,
+    total_outstanding,
+    debt_to_income_pct,
+    delayed_or_missed_emis
+FROM vw_customer_credit_risk
+WHERE loan_count > 0
+GROUP BY customer_id, full_name, occupation_sector, branch_region, annual_income, credit_score, total_outstanding, debt_to_income_pct, delayed_or_missed_emis
+HAVING debt_to_income_pct > 50 OR delayed_or_missed_emis > 0
+ORDER BY delayed_or_missed_emis DESC, debt_to_income_pct DESC;
+
+-- Query 4: Customers Borrowing Above Branch Average Principal (Nested Subquery + Correlated Subquery)
+-- Analytical Insight: Detects credit concentration where individual loan exposure exceeds their own branch's average loan size.
+SELECT
+    c.full_name,
+    b.branch_name,
+    b.region_type,
+    lp.product_name,
+    l.principal_amount,
+    (SELECT ROUND(AVG(l2.principal_amount), 2)
+     FROM LOAN l2
+     WHERE l2.branch_id = l.branch_id) AS branch_avg_loan
+FROM LOAN l
+JOIN CUSTOMER c ON l.customer_id = c.customer_id
+JOIN BRANCH b ON l.branch_id = b.branch_id
+JOIN LOAN_PRODUCT lp ON l.product_id = lp.product_id
+WHERE l.principal_amount > (
+    SELECT AVG(l3.principal_amount)
+    FROM LOAN l3
+    WHERE l3.branch_id = l.branch_id
+)
+ORDER BY l.principal_amount DESC;
+
+-- Query 5: Digital vs. Physical Cash Transaction Adoption by Month (VIEW + Aggregation)
+-- Sustainability Insight: Tracks paperless digital banking adoption (UPI/NEFT/IMPS/Auto_Debit) vs Branch Cash & ATM usage.
+SELECT
+    txn_month,
+    channel_mode,
+    SUM(txn_count) AS total_txns,
+    SUM(total_volume) AS total_amount,
+    ROUND(AVG(avg_txn_amount), 2) AS avg_ticket_size
+FROM vw_monthly_txn_channels
+GROUP BY txn_month, channel_mode
+ORDER BY txn_month ASC, total_amount DESC;
+
+-- Query 6: Channel-Level Transaction Statistics with Minimum & Maximum Ticket Size (GROUP BY + HAVING)
+SELECT
+    channel,
+    COUNT(*) AS txn_count,
+    SUM(amount) AS total_volume,
+    ROUND(AVG(amount), 2) AS avg_amount,
+    MIN(amount) AS min_amount,
+    MAX(amount) AS max_amount
+FROM BANK_TRANSACTION
+GROUP BY channel
+HAVING COUNT(*) >= 2
+ORDER BY total_volume DESC;
+
+-- Query 7: Weak Entity Repayment Discipline & Interest Earned per Loan (JOIN + GROUP BY + CASE)
+SELECT
+    l.loan_id,
+    c.full_name,
+    lp.category,
+    l.loan_status,
+    COUNT(lr.installment_no) AS recorded_emis,
+    SUM(CASE WHEN lr.payment_status = 'Paid' THEN 1 ELSE 0 END) AS paid_on_time,
+    SUM(CASE WHEN lr.payment_status = 'Late' THEN 1 ELSE 0 END) AS paid_late,
+    SUM(CASE WHEN lr.payment_status = 'Missed' THEN 1 ELSE 0 END) AS missed_emis,
+    COALESCE(SUM(CASE WHEN lr.payment_status IN ('Paid', 'Late') THEN lr.interest_component ELSE 0 END), 0) AS interest_collected
+FROM LOAN l
+JOIN CUSTOMER c ON l.customer_id = c.customer_id
+JOIN LOAN_PRODUCT lp ON l.product_id = lp.product_id
+LEFT JOIN LOAN_REPAYMENT lr ON l.loan_id = lr.loan_id
+GROUP BY l.loan_id, c.full_name, lp.category, l.loan_status
+ORDER BY missed_emis DESC, paid_late DESC, l.loan_id ASC;
+
+-- Query 8: AML & High-Value Cash/Transaction Alerts Generated by Trigger (JOIN + ORDER BY)
+SELECT
+    tal.audit_id,
+    tal.logged_at,
+    a.account_number,
+    c.full_name,
+    bt.txn_type,
+    bt.channel,
+    bt.amount,
+    tal.alert_reason
+FROM TRANSACTION_AUDIT_LOG tal
+JOIN BANK_TRANSACTION bt ON tal.txn_id = bt.txn_id
+JOIN ACCOUNT a ON tal.account_id = a.account_id
+JOIN CUSTOMER c ON a.customer_id = c.customer_id
+ORDER BY bt.amount DESC;
+
+-- Query 9: Regional Credit Score vs. Average Loan Interest Rate Equity Check (JOIN + GROUP BY)
+-- Societal Insight: Evaluates whether rural and semi-urban borrowers receive fair, affordable interest rates through Green/Agri schemes.
+SELECT
+    b.region_type,
+    COUNT(DISTINCT c.customer_id) AS customers_with_loans,
+    ROUND(AVG(c.credit_score), 0) AS avg_credit_score,
+    ROUND(AVG(c.annual_income), 2) AS avg_annual_income,
+    ROUND(AVG(l.interest_rate), 2) AS avg_effective_rate,
+    SUM(l.principal_amount) AS total_credit_extended
+FROM BRANCH b
+JOIN LOAN l ON b.branch_id = l.branch_id
+JOIN CUSTOMER c ON l.customer_id = c.customer_id
+GROUP BY b.region_type
+ORDER BY avg_effective_rate ASC;
+
+-- Query 10: Active Customers with Zero Loans (LEFT JOIN / NOT IN Subquery — Financial Growth Opportunity)
+SELECT
+    c.customer_id,
+    c.full_name,
+    c.city,
+    c.credit_score,
+    c.annual_income,
+    SUM(a.balance) AS total_deposit_balance
+FROM CUSTOMER c
+JOIN ACCOUNT a ON c.customer_id = a.customer_id
+WHERE c.customer_id NOT IN (SELECT DISTINCT customer_id FROM LOAN)
+GROUP BY c.customer_id, c.full_name, c.city, c.credit_score, c.annual_income
+ORDER BY total_deposit_balance DESC;
