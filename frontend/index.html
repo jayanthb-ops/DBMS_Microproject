@@ -30,21 +30,6 @@
           Sign in to access your dedicated Meridian Bank workspace—whether managing personal accounts,
           serving customers at the branch counter, or overseeing multi-branch credit &amp; AML compliance.
         </p>
-
-        <div class="auth-feature-list">
-          <div class="auth-feature-item">
-            <strong>Customer NetBanking</strong>
-            <span>View personal balances, execute digital UPI/NEFT/IMPS transfers, and track loan EMIs.</span>
-          </div>
-          <div class="auth-feature-item">
-            <strong>Teller Counter Operations</strong>
-            <span>Onboard KYC customers, open accounts, process cash/digital transactions, and record EMIs.</span>
-          </div>
-          <div class="auth-feature-item">
-            <strong>Bank Manager Executive Portal</strong>
-            <span>Sanction loans, review AML audit alerts, inspect borrower risk, and run SQL analytics.</span>
-          </div>
-        </div>
       </div>
 
       <div class="auth-card">
@@ -225,9 +210,26 @@
                 </div>
               </div>
               <form id="quick-transfer-form" class="quick-form">
-                <div class="quick-field">
-                  <label for="quick-from-account">From</label>
-                  <select name="account_id" id="quick-from-account" required></select>
+                <div class="quick-field quick-select-field" id="quick-from-picker">
+                  <div class="quick-field-head">
+                    <label for="quick-from-trigger">From</label>
+                    <span class="quick-field-balance" id="quick-from-balance"></span>
+                  </div>
+                  <input type="hidden" name="account_id" id="quick-from-account" required />
+                  <button
+                    type="button"
+                    id="quick-from-trigger"
+                    class="quick-select-trigger"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-controls="quick-from-menu"
+                  >
+                    <span class="quick-select-label" id="quick-from-label">Select account</span>
+                    <svg class="quick-select-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path d="M5.5 7.5L10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <div id="quick-from-menu" class="quick-select-menu hidden" role="listbox" aria-label="Source account"></div>
                 </div>
                 <div class="quick-field">
                   <label for="quick-to-party">To / Counterparty</label>

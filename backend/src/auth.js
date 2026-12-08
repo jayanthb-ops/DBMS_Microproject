@@ -1,6 +1,8 @@
 const crypto = require('crypto');
 
-const AUTH_SECRET = process.env.AUTH_SECRET || 'meridian-bank-dev-secret-2026';
+const AUTH_SECRET = process.env.AUTH_SECRET || crypto.randomBytes(32).toString('hex');
+// Invalidate tokens issued by previous backend runs so restarts always require signing in again.
+const SERVER_BOOT_ID = crypto.randomBytes(16).toString('hex');
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
 
 function hashPassword(plainPassword) {
@@ -21,6 +23,7 @@ function verifyPassword(plainPassword, storedHash) {
 function signToken(payload) {
   const body = {
     ...payload,
+    bootId: SERVER_BOOT_ID,
     exp: Date.now() + TOKEN_TTL_MS,
   };
   const encoded = Buffer.from(JSON.stringify(body)).toString('base64url');
@@ -40,6 +43,7 @@ function verifyToken(token) {
   try {
     const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
     if (!parsed.exp || Date.now() > parsed.exp) return null;
+    if (parsed.bootId !== SERVER_BOOT_ID) return null;
     return parsed;
   } catch {
     return null;

@@ -60,7 +60,7 @@ const DEMO_CREDENTIALS = {
 };
 
 const state = {
-  token: localStorage.getItem(TOKEN_KEY) || null,
+  token: sessionStorage.getItem(TOKEN_KEY) || null,
   user: null,
   selectedLoginRole: 'Customer',
   overviewData: null,
@@ -78,6 +78,7 @@ const state = {
   loanStatusFilter: 'ALL',
   loanSearch: '',
   selectedLoanId: null,
+  quickFromAccountId: null,
 };
 
 const formatINR = (n, decimals = 2) => {
@@ -169,7 +170,8 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
 
     state.token = res.token;
     state.user = res.user;
-    localStorage.setItem(TOKEN_KEY, res.token);
+    sessionStorage.setItem(TOKEN_KEY, res.token);
+    localStorage.removeItem(TOKEN_KEY);
     document.getElementById('login-form').reset();
     await enterAuthenticatedApp();
   } catch (err) {
@@ -183,6 +185,8 @@ function signOut(clearMessage = true) {
   state.user = null;
   state.overviewData = null;
   state.selectedLoanId = null;
+  state.quickFromAccountId = null;
+  sessionStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(TOKEN_KEY);
   document.getElementById('app-shell').classList.add('hidden');
   document.getElementById('auth-screen').classList.remove('hidden');
@@ -719,7 +723,7 @@ function populateModalDropdowns() {
     )
     .join('');
   document.getElementById('txn-account-select').innerHTML = acctOpts;
-  document.getElementById('quick-from-account').innerHTML = acctOpts;
+  initQuickFromPicker();
 
   document.getElementById('loan-product-select').innerHTML = state.products
     .map((p) => `<option value="${p.product_id}">${esc(p.product_name)} (${p.base_interest_rate}%)</option>`)
@@ -731,6 +735,152 @@ function populateModalDropdowns() {
         `<option value="${l.loan_id}">#${l.loan_id} — ${esc(l.full_name)} (${esc(l.product_name)}, Bal: ${formatINR(l.outstanding_balance)})</option>`
     )
     .join('');
+}
+
+/* ============================================================================
+   QUICK TRANSFER ACCOUNT DROPDOWN
+   ============================================================================ */
+let quickPickerBound = false;
+
+function renderQuickFromList(filter = '') {
+  const listEl = document.getElementById('quick-from-list');
+  if (!listEl) return;
+
+  const q = filter.trim().toLowerCase();
+  const matches = q
+    ? state.accounts.filter(
+        (a) =>
+          String(a.account_number || '').toLowerCase().includes(q) ||
+          String(a.full_name || '').toLowerCase().includes(q)
+      )
+    : state.accounts;
+
+  if (!matches.length) {
+    listEl.innerHTML = '<div class="quick-select-empty">No matching accounts</div>';
+    return;
+  }
+
+  listEl.innerHTML = matches
+    .map((a) => {
+      const isSelected = Number(state.quickFromAccountId) === Number(a.account_id);
+      return `
+        <button
+          type="button"
+          class="quick-select-option ${isSelected ? 'active' : ''}"
+          role="option"
+          aria-selected="${isSelected ? 'true' : 'false'}"
+          data-account-id="${a.account_id}"
+        >
+          <span class="quick-select-opt-name">${esc(a.full_name)}</span>
+          <span class="quick-select-opt-meta">
+            <span>${esc(a.account_number)}</span>
+            <span>${formatINR(a.balance)}</span>
+          </span>
+        </button>
+      `;
+    })
+    .join('');
+}
+
+function setQuickFromAccount(accountId) {
+  const hiddenInput = document.getElementById('quick-from-account');
+  const labelEl = document.getElementById('quick-from-label');
+  const balanceEl = document.getElementById('quick-from-balance');
+  const acct =
+    state.accounts.find((a) => Number(a.account_id) === Number(accountId)) || state.accounts[0] || null;
+
+  if (!acct) {
+    state.quickFromAccountId = null;
+    hiddenInput.value = '';
+    labelEl.textContent = 'No accounts available';
+    balanceEl.textContent = '';
+    return;
+  }
+
+  state.quickFromAccountId = acct.account_id;
+  hiddenInput.value = String(acct.account_id);
+  labelEl.textContent = `${acct.account_number} · ${acct.full_name}`;
+  balanceEl.textContent = formatINR(acct.balance);
+
+  document.querySelectorAll('#quick-from-list .quick-select-option').forEach((opt) => {
+    const active = Number(opt.dataset.accountId) === Number(acct.account_id);
+    opt.classList.toggle('active', active);
+    opt.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+}
+
+function toggleQuickFromMenu(forceOpen) {
+  const picker = document.getElementById('quick-from-picker');
+  const trigger = document.getElementById('quick-from-trigger');
+  const menu = document.getElementById('quick-from-menu');
+  if (!picker || !trigger || !menu) return;
+
+  const isOpen = typeof forceOpen === 'boolean' ? forceOpen : menu.classList.contains('hidden');
+  if (isOpen && !state.accounts.length) return;
+
+  menu.classList.toggle('hidden', !isOpen);
+  picker.classList.toggle('open', isOpen);
+  trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+  if (isOpen) {
+    const searchInput = document.getElementById('quick-from-search');
+    if (searchInput) {
+      searchInput.value = '';
+      renderQuickFromList('');
+      searchInput.focus();
+    } else {
+      const activeOpt = menu.querySelector('.quick-select-option.active');
+      if (activeOpt) activeOpt.scrollIntoView({ block: 'nearest' });
+    }
+  }
+}
+
+function initQuickFromPicker() {
+  const menu = document.getElementById('quick-from-menu');
+  const picker = document.getElementById('quick-from-picker');
+  const trigger = document.getElementById('quick-from-trigger');
+  if (!menu || !picker || !trigger) return;
+
+  const showSearch = state.accounts.length > 6;
+  menu.innerHTML = `
+    ${showSearch ? '<div class="quick-select-search"><input type="text" id="quick-from-search" placeholder="Search account or holder..." autocomplete="off" /></div>' : ''}
+    <div class="quick-select-list" id="quick-from-list"></div>
+  `;
+
+  setQuickFromAccount(state.quickFromAccountId);
+  renderQuickFromList('');
+
+  const searchInput = document.getElementById('quick-from-search');
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => renderQuickFromList(e.target.value));
+  }
+
+  if (!quickPickerBound) {
+    quickPickerBound = true;
+
+    trigger.addEventListener('click', () => toggleQuickFromMenu());
+
+    menu.addEventListener('click', (e) => {
+      const opt = e.target.closest('.quick-select-option');
+      if (!opt) return;
+      setQuickFromAccount(opt.dataset.accountId);
+      toggleQuickFromMenu(false);
+      trigger.focus();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!picker.contains(e.target)) {
+        toggleQuickFromMenu(false);
+      }
+    });
+
+    picker.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        toggleQuickFromMenu(false);
+        trigger.focus();
+      }
+    });
+  }
 }
 
 /* ============================================================================
@@ -1094,6 +1244,10 @@ async function executeTerminalSql() {
 document.getElementById('quick-transfer-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const payload = Object.fromEntries(new FormData(e.target).entries());
+  if (!payload.account_id) {
+    showBanner('Please select a source account.', 'error');
+    return;
+  }
   payload.txn_type = 'Transfer_Out';
   payload.description = 'Quick Transfer';
   payload.is_flagged = false;
@@ -1102,6 +1256,8 @@ document.getElementById('quick-transfer-form').addEventListener('submit', async 
     const extra = res.audit_triggered ? ` | AML Trigger Fired: ${res.audit_alert.alert_reason}` : '';
     showBanner(`${res.message} (New Balance: ${formatINR(res.new_balance)}${extra})`, 'success');
     e.target.reset();
+    setQuickFromAccount(state.quickFromAccountId);
+    toggleQuickFromMenu(false);
     await refreshAll();
   } catch (err) {
     showBanner(err.message, 'error');
@@ -1194,6 +1350,7 @@ async function refreshAll() {
 
 (async function init() {
   updateLoginRoleUI('Customer');
+  localStorage.removeItem(TOKEN_KEY);
 
   if (state.token) {
     try {
