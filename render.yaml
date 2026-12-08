@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: banking-analytics-dbms
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix backend install
+    startCommand: npm --prefix backend start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: DB_SSL
+        value: "true"
+      - key: DATABASE_URL
+        sync: false

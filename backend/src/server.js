@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const { checkConnection } = require('./db');
+const { ensureDatabaseInitialized } = require('./initDb');
 const authRoutes = require('./routes/auth');
 const crudRoutes = require('./routes/crud');
 const analyticsRoutes = require('./routes/analytics');
@@ -25,7 +26,7 @@ app.get('/api/health', async (_req, res) => {
     res.status(503).json({
       status: 'error',
       error: err.message,
-      hint: 'Ensure MySQL is running and backend/.env matches your MySQL credentials.',
+      hint: 'Ensure MySQL is running and database environment variables match your MySQL credentials.',
     });
   }
 });
@@ -44,6 +45,16 @@ app.use((err, _req, res, _next) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`Banking Analytics server running at http://localhost:${PORT}`);
-});
+async function start() {
+  try {
+    await ensureDatabaseInitialized();
+  } catch (err) {
+    console.warn('[startup] Database auto-init skipped/failed:', err.message);
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Banking Analytics server running on http://0.0.0.0:${PORT}`);
+  });
+}
+
+start();

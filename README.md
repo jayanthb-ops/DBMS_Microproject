@@ -48,3 +48,15 @@ Built for **Database Management Systems (26CS3IPDBM)** in accordance with the co
    node docs/capture_screenshots.mjs
    uv run --with python-docx python3 docs/generate_report.py
    ```
+
+## Cloud Deployment (Always-Hosted Public URL)
+
+The backend supports `DATABASE_URL` (or `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME`), TLS (`DB_SSL=true`), and automatically initializes the schema, triggers, views, and seed data on first startup if the database is empty.
+
+1. **Provision a Free MySQL Database** (supports triggers & views):
+   - Create a free MySQL add-on on **Clever Cloud** (`DEV` plan, no card required) or **Railway** / **Oracle Cloud**, and copy its `MYSQL_ADDON_URI` / `DATABASE_URL` (`mysql://user:pass@host:port/dbname`).
+2. **Deploy the Web Service on Render (using `render.yaml`):**
+   - Sign in to [Render](https://render.com) with GitHub -> **New +** -> **Blueprint** -> select `jayanthb-ops/DBMS_Microproject`.
+   - Paste your MySQL connection string into `DATABASE_URL` and click **Apply**.
+   - Render builds the app and gives you a permanent `https://<service>.onrender.com` URL.
+   *(Alternatively, deploy the included `Dockerfile` on Koyeb, Railway, or Fly.io.)*
